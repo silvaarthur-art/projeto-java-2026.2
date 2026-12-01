@@ -1,7 +1,10 @@
 package view;
 
+import model.Cliente;
 import model.Produto;
+import repository.ClienteRepositorySQLite;
 import repository.ProdutoRepositorySQLite;
+import service.ClienteService;
 import service.ProdutoService;
 import utils.Utils;
 
@@ -15,9 +18,11 @@ public class Menu {
     private static final String LINHA_SIMPLES = "--------------------------------------------------";
 
     private final ProdutoService service;
+    private final ClienteService clienteService;
 
     public Menu() {
         this.service = new ProdutoService(new ProdutoRepositorySQLite());
+        this.clienteService = new ClienteService(new ClienteRepositorySQLite());
     }
 
     /** Laço principal do menu. */
@@ -34,6 +39,9 @@ public class Menu {
                     case 1 -> cadastrarProduto();
                     case 2 -> listarProdutos();
                     case 3 -> excluirProduto();
+                    case 4 -> cadastrarCliente();
+                    case 5 -> listarClientes();
+                    case 6 -> excluirCliente();
                     case 0 -> System.out.println("Saindo... Até logo!");
                     default -> System.out.println("Opção inválida!");
                 }
@@ -53,6 +61,10 @@ public class Menu {
         System.out.println("1. Cadastrar Produto");
         System.out.println("2. Listar Produtos");
         System.out.println("3. Excluir Produto");
+        System.out.println(LINHA_SIMPLES);
+        System.out.println("4. Cadastrar Cliente");
+        System.out.println("5. Listar Clientes");
+        System.out.println("6. Excluir Cliente");
         System.out.println(LINHA_SIMPLES);
         System.out.println("0. Sair");
         System.out.println(LINHA_SIMPLES);
@@ -89,5 +101,38 @@ public class Menu {
 
         service.excluir(id);
         System.out.println("Produto excluído!");
+    }
+
+    private void cadastrarCliente() throws SQLException {
+        System.out.println("\n--- Cadastrar Cliente ---");
+        String nome = Utils.lerTexto("Nome: ");
+        String telefone = Utils.lerTexto("Telefone: ");
+        String email = Utils.lerTexto("Email: ");
+
+        // O id é null porque quem gera o id é o banco
+        Cliente cliente = new Cliente(null, nome, telefone, email);
+
+        clienteService.cadastrar(cliente);
+        System.out.println("Cliente cadastrado com sucesso! ID: " + cliente.getId());
+    }
+
+    private void listarClientes() throws SQLException {
+        List<Cliente> clientes = clienteService.listar();
+        System.out.println("\n--- Clientes ---");
+        if (clientes.isEmpty()) {
+            System.out.println("Nenhum cliente cadastrado.");
+            return;
+        }
+        for (Cliente c : clientes) {
+            System.out.println(c.exibirDetalhes());
+        }
+    }
+
+    private void excluirCliente() throws SQLException {
+        System.out.println("\n--- Excluir Cliente ---");
+        int id = Utils.lerInteiro("ID do cliente: ");
+
+        clienteService.excluir(id);
+        System.out.println("Cliente excluído!");
     }
 }

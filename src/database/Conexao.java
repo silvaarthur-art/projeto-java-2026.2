@@ -22,7 +22,7 @@ public class Conexao {
     }
 
     /**
-     * Cria a tabela de produtos.
+     * Cria as tabelas de produtos e de clientes.
      * "IF NOT EXISTS" faz com que nada aconteça se a tabela já existir.
      */
     public static void criarTabela() throws SQLException {
@@ -34,6 +34,12 @@ public class Conexao {
                     + " descricao  VARCHAR(100) NOT NULL,"
                     + " preco      REAL NOT NULL,"
                     + " estoque    INTEGER NOT NULL)");
+
+            stmt.execute("CREATE TABLE IF NOT EXISTS clientes ("
+                    + " id         INTEGER PRIMARY KEY AUTOINCREMENT,"
+                    + " nome       VARCHAR(100) NOT NULL,"
+                    + " telefone   VARCHAR(20) NOT NULL,"
+                    + " email      VARCHAR(100) NOT NULL)");
         }
     }
 }
